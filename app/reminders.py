@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import AwareDatetime, BaseModel
 
-from .understanding import Extraction
+from .understanding import EventType, Extraction
 
 
 @dataclass(frozen=True)
@@ -19,9 +19,11 @@ class MessageRef:
 
 
 class Draft(BaseModel):
+    event_type: EventType = "reminder"
     topic: str | None = None
     day: date | None = None
     day_part: str | None = None
+    lead_seconds: int = 0
     due_utc: AwareDatetime | None = None
 
 
@@ -31,12 +33,23 @@ class Reminder(BaseModel):
     user_id: int
     message_id: int
     topic: str
-    due_utc: AwareDatetime
-    status: Literal["scheduled", "queued", "sent", "failed"] = "scheduled"
+    due_utc: AwareDatetime | None = None
+    event_type: EventType = "reminder"
+    task_status: Literal["todo", "in_progress", "done"] = "todo"
+    task_date: date | None = None
+    end_time: AwareDatetime | None = None
+    created_at: AwareDatetime | None = None
+    status: Literal["scheduled", "queued", "sent", "failed", "unscheduled"] = "scheduled"
     attempts: int = 0
     delivery_id: str | None = None
     telegram_message_id: int | None = None
     error: str | None = None
+
+    def stamp(self, zone: ZoneInfo) -> str:
+        if self.due_utc is None:
+            return self.task_date.strftime("%d.%m.%Y") if self.task_date else "Без срока"
+        local = self.due_utc.astimezone(zone)
+        return local.strftime("%d.%m.%Y %H:%M:%S" if local.second else "%d.%m.%Y %H:%M")
 
 
 class Receipt(BaseModel):
@@ -87,7 +100,7 @@ DATE_SUFFIX = (
     rf"(?:[:./-]\d| (?:{MONTH}|числа|число)\b)"
 )
 CALENDAR_DATE = re.compile(
-    rf"\b(?P<day>0?[1-9]|[12]\d|3[01])"
+    r"(?<!:)\b(?P<day>\d{1,2})"
     rf"(?:[./](?P<month>0?[1-9]|1[0-2])(?:[./](?P<year>\d{{4}}))?"
     rf"| (?P<month_name>{MONTH})(?: (?P<spoken_year>\d{{4}}))?)\b(?![./:]\d)"
 )
@@ -103,11 +116,12 @@ CLOCK_WORDS = re.compile(
     rf"(?: (?P<part>{PARTS}))?\b(?!{DATE_SUFFIX}| минут\w*\b| секунд\w*\b)"
 )
 INTERVAL_UNIT = r"секунд\w*|минут\w*|час(?:а|ов)?|день|дня|дней|сутки|суток|недел\w*"
-INTERVAL = re.compile(
-    rf"\b(?:через|спустя) (?:"
-    rf"(?P<fixed>пол ?часа|полтора часа|пол ?минуты)|"
+DURATION = (
+    r"(?:(?P<fixed>пол ?часа|полтора часа|пол ?минуты)|"
     rf"(?:(?P<amount>{NUMBER}) )?(?P<unit>{INTERVAL_UNIT}))\b"
 )
+INTERVAL = re.compile(rf"\b(?:через|спустя) {DURATION}")
+ADVANCE = re.compile(rf"\bза {DURATION} до\b")
 NEXT_INTERVAL = re.compile(rf"[ ,]*(?:(?:и|с) )?(?:(?:{NUMBER}) (?:{INTERVAL_UNIT})|полчаса|полминуты)\b")
 ORDINAL = (
     r"(?:первого|второго|третьего|четвертого|пятого|шестого|седьмого|"
@@ -155,6 +169,10 @@ def explicit_interval(source: str) -> int | None:
     match = INTERVAL.search(source)
     if not match or NEXT_INTERVAL.match(source[match.end():]):
         return None
+    return duration_seconds(match)
+
+
+def duration_seconds(match: re.Match[str]) -> int | None:
     if match["fixed"]:
         return {"полчаса": 1800, "полторачаса": 5400, "полминуты": 30}[match["fixed"].replace(" ", "")]
     unit = match["unit"]
@@ -213,23 +231,61 @@ def explicit_clock(source: str, day_part: str | None) -> time | None:
     return time(hour, minute)
 
 
+def normalize_time_source(source: str) -> str:
+    # «в 18.05» — часы, «18.05 в 10:00» и «18.05.2027» — даты.
+    if not CLOCK_DIGITS.search(source):
+        source = CLOCK_DOT.sub(
+            lambda m: m[0].replace(".", ":") if m[0].startswith("в ") or int(m[2]) > 12 or m[3] else m[0],
+            source,
+        )
+    return re.sub(r"\bне (?:в )?\d{1,2}:\d{2},? а (?=(?:в )?\d{1,2}:\d{2}\b)", "", source)
+
+
 def apply_time(draft: Draft, parsed: Extraction, text: str, sent_at: datetime, zone: ZoneInfo) -> None:
     local = sent_at.astimezone(zone)
     words = " ".join((parsed.time_words or "").casefold().replace("ё", "е").split())
     source = " ".join(text.casefold().replace("ё", "е").split())
     quoted = re.search(rf"(?<!\w){re.escape(words)}(?!\w)", source) if words else None
+    source = normalize_time_source(source)
+    if advance := ADVANCE.search(source):
+        lead = duration_seconds(advance)
+        if not lead:
+            raise ValueError("Не удалось определить интервал до события")
+        draft.lead_seconds = lead
+
     seconds = explicit_interval(source)
-    if seconds is None and parsed.after_seconds is not None and quoted and INTERVAL_HINT.search(words):
+    # «Через два дня в 10:00» задаёт местную дату и час, а не ровно 48 часов.
+    relative_day = None
+    interval = INTERVAL.search(source)
+    if seconds and interval and (interval["unit"] or "").startswith(("дн", "день", "сут", "недел")):
+        rest = source[:interval.start()] + source[interval.end():]
+        if CLOCK_HINT.search(rest):
+            relative_day = local.date() + timedelta(seconds=seconds)
+            source = rest
+            seconds = None
+
+    clocks = list(CLOCK_HINT.finditer(source))
+    alternatives = any(
+        re.search(r"\b(?:или|либо)\b", source[a.end():b.start()]) for a, b in zip(clocks, clocks[1:])
+    )
+    if alternatives:
+        draft.due_utc = None
+        seconds = None
+    elif (
+        seconds is None and relative_day is None and not advance
+        and parsed.after_seconds is not None and quoted and INTERVAL_HINT.search(words)
+    ):
         seconds = parsed.after_seconds
     if seconds is not None:
-        draft.due_utc = sent_at.astimezone(UTC) + timedelta(seconds=seconds)
+        draft.due_utc = sent_at.astimezone(UTC) + timedelta(seconds=seconds - draft.lead_seconds)
+        draft.lead_seconds = 0
         draft.day = draft.due_utc.astimezone(zone).date()
         draft.day_part = None
         return
 
     part = DAY_PART.search(source)
-    clock = explicit_clock(source, part[0] if part else draft.day_part)
-    if clock is None and parsed.at and (
+    clock = None if alternatives else explicit_clock(source, part[0] if part else draft.day_part)
+    if not alternatives and clock is None and parsed.at and (
         has_clock(source, quoted) if quoted else CLOCK_HINT.search(source)
     ):
         clock = time.fromisoformat(parsed.at)
@@ -238,7 +294,7 @@ def apply_time(draft: Draft, parsed: Extraction, text: str, sent_at: datetime, z
         draft.day_part = "днём" if part[0] == "днем" else part[0]
         draft.due_utc = None
 
-    day = explicit_day(source, local.date())
+    day = relative_day or explicit_day(source, local.date())
     if day is None and parsed.day and parsed.day not in RELATIVE_DAYS and parsed.day_words:
         day_words = " ".join(parsed.day_words.casefold().replace("ё", "е").split())
         if DATE_HINT.search(day_words) and re.search(rf"(?<!\w){re.escape(day_words)}(?!\w)", source):
@@ -249,8 +305,9 @@ def apply_time(draft: Draft, parsed: Extraction, text: str, sent_at: datetime, z
         draft.day = day
     if clock is not None:
         day = draft.day or local.date()
-        draft.due_utc = local_instant(day, clock, zone)
-        draft.day = day
+        draft.due_utc = local_instant(day, clock, zone) - timedelta(seconds=draft.lead_seconds)
+        draft.lead_seconds = 0
+        draft.day = draft.due_utc.astimezone(zone).date()
         draft.day_part = None
 
 
@@ -261,6 +318,8 @@ def decide(
         return Turn("Я умею ставить разовые напоминания. Например, «напомни через час сдать отчёт».", pending)
 
     draft = pending.model_copy() if pending and parsed.continuation else Draft()
+    if parsed.event_type:
+        draft.event_type = parsed.event_type
     if parsed.topic:
         draft.topic = parsed.topic
     try:
@@ -268,13 +327,13 @@ def decide(
     except (ValueError, OverflowError):
         return Turn(
             "Не получается определить этот момент. Назови другую дату и точное время.",
-            Draft(topic=draft.topic),
+            Draft(topic=draft.topic, event_type=draft.event_type),
         )
     today = now.astimezone(zone).date()
     if (draft.due_utc and draft.due_utc <= now.astimezone(UTC)) or (draft.day and draft.day < today):
         return Turn(
             "Указанный срок уже прошёл. На какую дату и время перенести напоминание?",
-            Draft(topic=draft.topic),
+            Draft(topic=draft.topic, event_type=draft.event_type),
         )
 
     if not any((draft.topic, draft.due_utc, draft.day)):
@@ -282,6 +341,9 @@ def decide(
     if not draft.due_utc:
         day = day_label(draft.day, today) if draft.day else ""
         when = " ".join(filter(None, (day, draft.day_part)))
+        if draft.lead_seconds:
+            question = f"Во сколько {when} начнётся событие?" if when else "Когда начнётся событие?"
+            return Turn(question, draft)
         question = f"Во сколько {when} напомнить?" if when else "На какой день и во сколько напомнить?"
         return Turn(question, draft)
     if not draft.topic:
@@ -293,6 +355,8 @@ def decide(
         user_id=ref.user_id,
         message_id=ref.message_id,
         topic=draft.topic,
+        event_type=draft.event_type,
+        created_at=ref.sent_at,
         due_utc=draft.due_utc,
     )
     local = draft.due_utc.astimezone(zone)

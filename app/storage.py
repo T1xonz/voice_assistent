@@ -63,7 +63,8 @@ class Storage:
                     tx.multi()
                     if card:
                         tx.hset(self.cards + card.id, mapping=card.model_dump(mode="json", exclude_none=True))
-                        tx.zadd(self.schedule, {card.id: card.due_utc.timestamp()})
+                        if card.due_utc:
+                            tx.zadd(self.schedule, {card.id: card.due_utc.timestamp()})
                     if turn.draft:
                         tx.set(self.draft_key(ref), turn.draft.model_dump_json())
                     else:
@@ -95,7 +96,7 @@ class Storage:
             if cursor == 0:
                 return sorted(
                     reminders.values(),
-                    key=lambda card: (card.status in ("sent", "failed"), card.due_utc, card.id),
+                    key=lambda card: (card.status in ("sent", "failed"), card.due_utc is None, card.due_utc, card.id),
                 )
 
     async def remember_list(self, ref: MessageRef, cards: list[Reminder]) -> None:
@@ -131,17 +132,32 @@ class Storage:
     async def cancel_edit(self, ref: MessageRef) -> None:
         await self.redis.delete(self.edit_key(ref))
 
+    def write_edit(self, tx, card: Reminder, reschedule: bool) -> None:
+        # Metadata-only edits must not overwrite a concurrent scheduler transition.
+        key = self.cards + card.id
+        tx.hset(key, mapping={"topic": card.topic, "task_status": card.task_status})
+        if card.end_time:
+            tx.hset(key, "end_time", card.end_time.isoformat())
+        else:
+            tx.hdel(key, "end_time")
+        if not reschedule:
+            return
+        tx.hdel(key, "delivery_id", "error", "telegram_message_id", "task_date", "due_utc")
+        if card.due_utc:
+            tx.hset(key, mapping={"due_utc": card.due_utc.isoformat(), "status": "scheduled", "attempts": 0})
+            tx.zadd(self.schedule, {card.id: card.due_utc.timestamp()})
+        else:
+            tx.hset(key, mapping={"status": "unscheduled", "attempts": 0})
+            if card.task_date:
+                tx.hset(key, "task_date", card.task_date.isoformat())
+            tx.zrem(self.schedule, card.id)
+
     async def save_edit(self, ref: MessageRef, card: Reminder, reschedule: bool, answer: str) -> None:
         # The caller holds delivery_lock from the ownership check through this transaction.
-        key = self.cards + card.id
         receipt = Receipt(text=answer, reminder_id=card.id).model_dump_json()
         original = MessageRef(ref.chat_id, ref.user_id, card.message_id, ref.sent_at)
         async with self.redis.pipeline(transaction=True) as tx:
-            tx.hset(key, "topic", card.topic)
-            if reschedule:
-                tx.hset(key, mapping={"due_utc": card.due_utc.isoformat(), "status": "scheduled", "attempts": 0})
-                tx.hdel(key, "delivery_id", "error", "telegram_message_id")
-                tx.zadd(self.schedule, {card.id: card.due_utc.timestamp()})
+            self.write_edit(tx, card, reschedule)
             tx.set(self.receipt_key(original), receipt)
             tx.set(self.receipt_key(ref), receipt)
             tx.delete(self.edit_key(ref), self.deletion_key(ref))

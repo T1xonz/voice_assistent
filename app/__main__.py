@@ -21,6 +21,7 @@ async def run(config: Settings) -> None:
     from .bot import Dialog, make_router, send_reminder
     from .delivery import Delivery, run_loop
     from .storage import Storage
+    from .miniapp import mini_app
     from .understanding import Understanding
 
     def clock() -> datetime:
@@ -47,7 +48,7 @@ async def run(config: Settings) -> None:
         dispatcher = Dispatcher()
         dispatcher.include_router(make_router(dialog))
         stop = asyncio.Event()
-        async with asyncio.TaskGroup() as tasks:
+        async with mini_app(config, bot, store, clock), asyncio.TaskGroup() as tasks:
             tasks.create_task(run_loop(delivery.schedule_due, stop))
             tasks.create_task(run_loop(delivery.consume, stop))
             try:

@@ -145,20 +145,28 @@ async def handle_edit(
         reschedule = field != "topic"
         if reschedule:
             try:
-                due = new_deadline(value, field, card.due_utc, ref.sent_at, zone)
+                current = card.due_utc
+                if current is None:
+                    # A date-only task has no implicit hour to carry over.
+                    if not explicit_clock(value.casefold(), None) and explicit_interval(value.casefold()) is None:
+                        return "Укажи дату и точное время для напоминания о задаче."
+                    current = datetime.combine(card.task_date or now.astimezone(zone).date(), datetime.min.time(), zone)
+                due = new_deadline(value, field, current, ref.sent_at, zone)
             except (ValueError, OverflowError):
                 return "Не удалось определить срок. Повтори команду с точной датой или временем."
             if due <= now:
                 return "Этот срок уже прошёл. Укажи будущую дату и время."
+            if card.end_time and card.due_utc:
+                card.end_time += due - card.due_utc
             card.due_utc = due
+            card.task_date = None
         else:
             topic = re.sub(r"^(?:на|в)\s+", "", value, flags=re.I).strip(' «»"')
             if not 1 <= len(topic) <= 180:
                 return "Укажи тему длиной от 1 до 180 символов."
             card.topic = topic
 
-        local = card.due_utc.astimezone(zone)
-        stamp = local.strftime("%d.%m.%Y %H:%M:%S" if local.second else "%d.%m.%Y %H:%M")
+        stamp = card.stamp(zone)
         answer = f"Напоминание изменено. {stamp} ({zone.key}) — {card.topic}."
         if not reschedule and card.status in ("sent", "failed"):
             answer += " Обновлена только запись в истории."

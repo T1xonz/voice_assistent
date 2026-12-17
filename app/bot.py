@@ -41,7 +41,7 @@ LIST_REQUEST = re.compile(
     r"(?:(?:все|мои|моих|список) )*напоминани[яй]|"
     r"какие (?:у меня |мои )?(?:есть |запланированы )?напоминания(?: у меня(?: есть)?| запланированы)?"
 )
-STATUS_ICON = {"scheduled": "🕒", "queued": "🕒", "sent": "✅", "failed": "❌"}
+STATUS_ICON = {"unscheduled": "📋", "scheduled": "🕒", "queued": "🕒", "sent": "✅", "failed": "❌"}
 
 
 def reminder_list(
@@ -55,8 +55,7 @@ def reminder_list(
     page = heading
     for position, card in enumerate(cards, start=1):
         number = numbers[card.id] if numbers is not None else position
-        local = card.due_utc.astimezone(zone)
-        stamp = local.strftime("%d.%m.%Y %H:%M:%S" if local.second else "%d.%m.%Y %H:%M")
+        stamp = card.stamp(zone)
         topic = " ".join(card.topic.split())
         line = f"\n{number}. {STATUS_ICON[card.status]} {stamp} — {topic}"
         # Keep each message under Telegram's limit even with characters that take two UTF-16 units.

@@ -1,0 +1,340 @@
+/* Цвета темы: тёмная по умолчанию, светлая при data-theme="light" на <html> (theme.ts). */
+:root {
+  --app-page-bg: radial-gradient(circle at 50% 0%, #1a1a2e 0%, #0f0f12 55%);
+  --app-text: #f1f1f1;
+  --app-muted: #888;
+  --app-faint: #555;
+  --app-empty: #666;
+  --app-tab-hover: #ccc;
+  --app-surface: #16161b;
+  --app-input-bg: #1c1c22;
+  --app-border: #2d2d35;
+  --app-card-border: #222228;
+  --app-card-border-hover: #333340;
+  --app-divider: #35353f;
+  --app-shadow: rgba(0, 0, 0, 0.25);
+  --app-title: linear-gradient(90deg, #ffffff, #a9b8ff);
+  --app-error: #ff6b6b;
+  --app-in-progress: #e0a526;
+  --app-done: #4caf7d;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --app-page-bg: radial-gradient(circle at 50% 0%, #e8ecff 0%, #f6f6f9 55%);
+  --app-text: #1d1d24;
+  --app-muted: #6b6b78;
+  --app-faint: #a0a0ac;
+  --app-empty: #8a8a96;
+  --app-tab-hover: #333;
+  --app-surface: #ffffff;
+  --app-input-bg: #ffffff;
+  --app-border: #d9d9e2;
+  --app-card-border: #e4e4ec;
+  --app-card-border-hover: #c9c9d6;
+  --app-divider: #d4d4de;
+  --app-shadow: rgba(20, 20, 40, 0.08);
+  --app-title: linear-gradient(90deg, #1d1d24, #4e7fff);
+  --app-error: #d93636;
+  --app-in-progress: #b7790f;
+  --app-done: #2e8b57;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--app-page-bg);
+  color: var(--app-text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 16px 60px;
+  position: relative;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 24px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  cursor: pointer;
+  box-shadow: 0 2px 8px var(--app-shadow);
+  transition: border-color 0.15s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--app-card-border-hover);
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 24px;
+  letter-spacing: -0.5px;
+}
+
+.period {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.period input {
+  background: var(--app-input-bg);
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color-scheme: inherit;
+}
+
+.period span {
+  color: var(--app-faint);
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  background: var(--app-surface);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tab:hover {
+  color: var(--app-tab-hover);
+}
+
+.tab-active {
+  background: #4e7fff;
+  color: white;
+}
+
+.tab-divider {
+  width: 1px;
+  background: var(--app-divider);
+  margin: 4px 0;
+}
+
+.tab:not(:last-child) {
+  position: relative;
+}
+
+.tab:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 25%;
+  bottom: 25%;
+  width: 1px;
+  background: var(--app-divider);
+}
+
+.event-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.event-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-card-border);
+  border-radius: 14px;
+  padding: 16px;
+  transition: border-color 0.15s;
+  flex: 1;
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+.event-row { position: relative; }
+.event-actions { position: relative; margin-left: auto; align-self: flex-start; flex-shrink: 0; }
+.event-menu-trigger {
+  display: grid; place-items: center; width: 40px; height: 40px; margin: -8px -8px 0 0;
+  background: transparent; color: var(--app-muted); border: 0; border-radius: 10px;
+  font-size: 28px; cursor: pointer;
+}
+.event-menu-trigger:hover { background: var(--app-input-bg); color: var(--app-text); }
+.event-menu {
+  position: absolute; right: -8px; top: 36px; z-index: 20; min-width: 175px;
+  padding: 5px; background: var(--app-surface); border: 1px solid var(--app-border);
+  border-radius: 12px; box-shadow: 0 6px 24px var(--app-shadow);
+}
+.event-menu button {
+  display: block; width: 100%; min-height: 44px; padding: 10px 14px; text-align: left;
+  background: transparent; color: var(--app-text); border: none; border-radius: 8px;
+  font: inherit; cursor: pointer;
+}
+.event-menu button:hover, .event-menu button:focus-visible { background: var(--app-input-bg); }
+.event-menu .event-menu-delete { color: var(--app-error); }
+button:disabled, .status-select:disabled { opacity: 0.6; cursor: wait; }
+.event-menu-trigger:focus-visible, .event-menu button:focus-visible { outline: 2px solid #4e7fff; outline-offset: 2px; }
+.event-editor {
+  width: calc(100% - 32px); max-width: 440px; max-height: calc(100dvh - 32px); overflow: auto;
+  padding: 22px; color: var(--app-text); background: var(--app-surface);
+  border: 1px solid var(--app-border); border-radius: 18px;
+}
+.event-editor::backdrop { background: rgba(0, 0, 0, 0.55); }
+.event-editor h2 { margin: 0 0 20px; font-size: 20px; color: var(--app-text); }
+.event-editor fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.event-editor label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 15px; font-size: 14px; }
+.event-editor input:not([type=checkbox]), .event-editor select {
+  width: 100%; min-width: 0; padding: 11px; border: 1px solid var(--app-border); border-radius: 10px;
+  background: var(--app-input-bg); color: var(--app-text); font: inherit; font-size: 16px;
+}
+.editor-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.event-editor .editor-checkbox { flex-direction: row; align-items: center; gap: 8px; }
+.editor-checkbox input { width: 18px; height: 18px; }
+.editor-timezone { font-size: 12px; color: var(--app-muted); }
+.mutation-notice { color: var(--app-done); font-size: 14px; margin: 8px 0; }
+.editor-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.editor-buttons button {
+  padding: 11px 16px; min-height: 44px; border-radius: 10px; border: 1px solid var(--app-border);
+  background: var(--app-input-bg); color: var(--app-text); font: inherit; cursor: pointer;
+}
+.editor-buttons .editor-save { background: #4e7fff; color: white; border-color: #4e7fff; }
+
+
+.event-card {
+  box-shadow: 0 2px 8px var(--app-shadow);
+}
+
+h1 {
+  background: var(--app-title);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.event-card:hover {
+  border-color: var(--app-card-border-hover);
+}
+
+.event-card-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.event-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.event-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.event-name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.event-moment {
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.status-select {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--app-border);
+  background: var(--app-input-bg);
+  color: var(--app-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.status-todo {
+  border-color: var(--app-faint);
+}
+
+.status-in_progress {
+  border-color: var(--app-in-progress);
+  color: var(--app-in-progress);
+}
+
+.status-done {
+  border-color: var(--app-done);
+  color: var(--app-done);
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--app-empty);
+  margin-top: 50px;
+}
+
+.empty-icon {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.status-message {
+  text-align: center;
+  color: var(--app-muted);
+  margin-top: 40px;
+}
+
+.status-error {
+  color: var(--app-error);
+}
+
+.search-input {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--app-border);
+  background: var(--app-input-bg);
+  color: var(--app-text);
+  font-size: 14px;
+}
+
+.search-input::placeholder {
+  color: var(--app-empty);
+}

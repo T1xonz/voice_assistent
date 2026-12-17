@@ -9,10 +9,14 @@ from gigachat.models import Chat
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
+EventType = Literal["task", "meeting", "reminder"]
+
+
 class Extraction(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     outcome: Literal["create", "clarify", "other"] = Field(description="Исход с учётом черновика")
+    event_type: EventType | None = Field(default=None, description="Тип новой записи")
     continuation: bool = Field(default=False, description="Реплика дополняет сохранённую просьбу")
     topic: str | None = Field(default=None, min_length=1, max_length=180, description="Короткое действие")
     after_seconds: int | None = Field(default=None, gt=0, strict=True, description="Интервал в секундах")
@@ -64,6 +68,8 @@ clarify, если чего-то не хватает, срок неоднозна
 other для беседы, вопросов и неподдерживаемых действий, включая повторяющиеся напоминания.
 continuation=true только для ответа или поправки к черновику. Самостоятельная новая просьба
 начинает новый диалог. Возвращай только поля, сообщённые в ТЕКУЩЕЙ реплике.
+event_type — task для задачи, meeting для встречи или созвона, reminder для прочих напоминаний.
+Создание встречи или задачи означает личное напоминание, без приглашений. При уточнении времени тип опускай.
 topic — короткое действие по-русски, желательно с инфинитива, без слова «напомни».
 after_seconds — длительность от момента реплики («через полчаса» = 1800).
 day — «сегодня», «завтра», «послезавтра» буквально, для других дат YYYY-MM-DD.

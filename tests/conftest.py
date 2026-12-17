@@ -9,6 +9,8 @@ from redis.asyncio import Redis
 
 from app.storage import Storage
 
+from .chat import Chat
+
 
 class Clock:
     def __init__(self):
@@ -57,3 +59,8 @@ async def open_store():
 @pytest.fixture
 async def store(open_store):
     return await open_store()
+
+
+@pytest.fixture
+def chat(store, clock):
+    return Chat(store, clock)
