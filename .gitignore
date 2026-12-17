@@ -1,0 +1,48 @@
+# Локальные настройки, токены и сертификаты
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Окружения Python, кеши и сборки
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Веса моделей и временные аудиофайлы
+models/
+.cache/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.wav
+*.ogg
+*.opus
+
+# Локальные данные Redis и журналы
+dump.rdb
+appendonly.aof
+appendonlydir/
+*.log
+logs/
+
+# Настройки редакторов и файлы ОС
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
