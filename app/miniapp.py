@@ -43,11 +43,15 @@ def apply_edit(card: Reminder, patch: Edit, now: datetime) -> bool:
         if card.event_type != "task":
             raise ValueError
         card.due_utc = card.end_time = None
+        card.lead_seconds = 0
         card.task_date = patch.date
     if patch.datetime:
-        if patch.datetime <= now:
+        due = patch.datetime.astimezone(UTC) - timedelta(seconds=card.lead_seconds)
+        if due <= now:
             raise ValueError
-        card.due_utc = patch.datetime.astimezone(UTC)
+        if card.end_time and card.due_utc:
+            card.end_time += due - card.due_utc
+        card.due_utc = due
         card.task_date = None
     if patch.clear_end_time:
         card.end_time = None
@@ -55,7 +59,7 @@ def apply_edit(card: Reminder, patch: Edit, now: datetime) -> bool:
         if patch.clear_end_time or card.event_type == "reminder":
             raise ValueError
         card.end_time = patch.end_time.astimezone(UTC)
-    if card.end_time and (not card.due_utc or card.end_time <= card.due_utc):
+    if card.end_time and (not card.start_utc or card.end_time <= card.start_utc):
         raise ValueError
     return bool(patch.datetime or patch.date or patch.clear_schedule)
 
@@ -65,15 +69,15 @@ def record(card: Reminder) -> dict:
         "id": card.id, "event_type": card.event_type, "name": card.topic, "description": "",
         "status": card.task_status if card.event_type == "task" else None,
         "date": card.task_date.isoformat() if card.task_date else None,
-        "datetime": card.due_utc.isoformat() if card.due_utc else None,
+        "datetime": card.start_utc.isoformat() if card.start_utc else None,
         "end_time": card.end_time.isoformat() if card.end_time else None,
         "created_at": card.created_at.isoformat() if card.created_at else None,
     }
 
 
 def in_period(card, start, end, zone):
-    if card.due_utc:
-        return card.due_utc < end and (card.due_utc >= start or bool(card.end_time and card.end_time > start))
+    if card.start_utc:
+        return card.start_utc < end and (card.start_utc >= start or bool(card.end_time and card.end_time > start))
     if card.task_date:
         return start.astimezone(zone).date() <= card.task_date < end.astimezone(zone).date()
     return True  # Tasks without a deadline remain accessible.

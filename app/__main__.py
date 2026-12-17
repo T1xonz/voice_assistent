@@ -62,6 +62,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Текстовые напоминания для Telegram с голосовым вводом")
     parser.add_argument("--prepare-models", action="store_true", help="скачать и проверить речевые модели")
     args = parser.parse_args()
+    for name in ("aiogram.event", "httpx", "gigachat"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     config = Settings()
     if args.prepare_models:

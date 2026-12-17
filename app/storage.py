@@ -96,7 +96,7 @@ class Storage:
             if cursor == 0:
                 return sorted(
                     reminders.values(),
-                    key=lambda card: (card.status in ("sent", "failed"), card.due_utc is None, card.due_utc, card.id),
+                    key=lambda card: (card.status in ("sent", "failed"), card.start_utc is None, card.start_utc, card.id),
                 )
 
     async def remember_list(self, ref: MessageRef, cards: list[Reminder]) -> None:
@@ -142,6 +142,7 @@ class Storage:
             tx.hdel(key, "end_time")
         if not reschedule:
             return
+        tx.hset(key, "lead_seconds", card.lead_seconds)
         tx.hdel(key, "delivery_id", "error", "telegram_message_id", "task_date", "due_utc")
         if card.due_utc:
             tx.hset(key, mapping={"due_utc": card.due_utc.isoformat(), "status": "scheduled", "attempts": 0})

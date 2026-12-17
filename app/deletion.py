@@ -2,7 +2,8 @@ import re
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-from .reminders import RELATIVE_DAYS, MessageRef
+from .reminders import MessageRef
+from .temporal import RELATIVE_DAYS
 from .storage import Storage
 
 DELETE = re.compile(r"(?:/delete(?:@[a-z0-9_]+)?|удали(?:ть|те)?|убери|отмени|сотри)(?: (.*))?")
@@ -74,7 +75,7 @@ async def handle_deletion(request: str, ref: MessageRef, store: Storage, zone: Z
             cards = [card for card in cards if card.status in GROUPS[group]]
         elif group in RELATIVE_DAYS:
             day = ref.sent_at.astimezone(zone).date() + timedelta(days=RELATIVE_DAYS[group])
-            cards = [card for card in cards if (card.due_utc.astimezone(zone).date() if card.due_utc else card.task_date) == day]
+            cards = [card for card in cards if (card.start_utc.astimezone(zone).date() if card.start_utc else card.task_date) == day]
         if not cards:
             return "Подходящих напоминаний нет."
         description = f"напоминания на {group}" if group in RELATIVE_DAYS else f"{target} напоминания"

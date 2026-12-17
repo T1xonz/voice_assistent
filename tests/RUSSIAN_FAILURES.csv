@@ -1,0 +1,171 @@
+﻿Сценарий pytest,Фраза или параметр,До,После с fakeredis,После с Redis
+test_calendar_and_clock[D01-T09],Напомни через 2 дня без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D01-T10],Напомни через 2 дня без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D01-T11],Напомни через 2 дня в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D01-T12],Напомни через 2 дня в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D02-T09],Напомни через два дня без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D02-T10],Напомни через два дня без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D02-T11],Напомни через два дня в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D02-T12],Напомни через два дня в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T01],Напомни спустя трое суток в 9 вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T02],Напомни спустя трое суток в девять вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T03],Напомни спустя трое суток в 21 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T04],Напомни спустя трое суток в 21 час забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T05],Напомни спустя трое суток в 21:00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T06],Напомни спустя трое суток в 21.00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T07],Напомни спустя трое суток в половине десятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T08],Напомни спустя трое суток в полдесятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T09],Напомни спустя трое суток без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T10],Напомни спустя трое суток без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T11],Напомни спустя трое суток в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T12],Напомни спустя трое суток в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T13],Напомни спустя трое суток в час ночи забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D03-T14],Напомни спустя трое суток в двенадцать дня забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D04-T09],Напомни через одну неделю без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D04-T10],Напомни через одну неделю без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D04-T11],Напомни через одну неделю в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D04-T12],Напомни через одну неделю в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D05-T09],Напомни через две недели без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D05-T10],Напомни через две недели без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D05-T11],Напомни через две недели в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D05-T12],Напомни через две недели в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T01],Напомни через месяц в 9 вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T02],Напомни через месяц в девять вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T03],Напомни через месяц в 21 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T04],Напомни через месяц в 21 час забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T05],Напомни через месяц в 21:00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T06],Напомни через месяц в 21.00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T07],Напомни через месяц в половине десятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T08],Напомни через месяц в полдесятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T09],Напомни через месяц без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T10],Напомни через месяц без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T11],Напомни через месяц в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T12],Напомни через месяц в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T13],Напомни через месяц в час ночи забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D06-T14],Напомни через месяц в двенадцать дня забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T01],Напомни через год в 9 вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T02],Напомни через год в девять вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T03],Напомни через год в 21 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T04],Напомни через год в 21 час забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T05],Напомни через год в 21:00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T06],Напомни через год в 21.00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T07],Напомни через год в половине десятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T08],Напомни через год в полдесятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T09],Напомни через год без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T10],Напомни через год без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T11],Напомни через год в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T12],Напомни через год в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T13],Напомни через год в час ночи забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D07-T14],Напомни через год в двенадцать дня забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D08-T09],Напомни послезавтра без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D08-T10],Напомни послезавтра без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D08-T11],Напомни послезавтра в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D08-T12],Напомни послезавтра в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T01],Напомни в следующую пятницу в 9 вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T02],Напомни в следующую пятницу в девять вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T03],Напомни в следующую пятницу в 21 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T04],Напомни в следующую пятницу в 21 час забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T05],Напомни в следующую пятницу в 21:00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T06],Напомни в следующую пятницу в 21.00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T07],Напомни в следующую пятницу в половине десятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T08],Напомни в следующую пятницу в полдесятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T09],Напомни в следующую пятницу без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T10],Напомни в следующую пятницу без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T11],Напомни в следующую пятницу в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T12],Напомни в следующую пятницу в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T13],Напомни в следующую пятницу в час ночи забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D09-T14],Напомни в следующую пятницу в двенадцать дня забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T01],Напомни в конце месяца в 9 вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T02],Напомни в конце месяца в девять вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T03],Напомни в конце месяца в 21 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T04],Напомни в конце месяца в 21 час забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T05],Напомни в конце месяца в 21:00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T06],Напомни в конце месяца в 21.00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T07],Напомни в конце месяца в половине десятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T08],Напомни в конце месяца в полдесятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T09],Напомни в конце месяца без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T10],Напомни в конце месяца без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T11],Напомни в конце месяца в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T12],Напомни в конце месяца в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T13],Напомни в конце месяца в час ночи забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D10-T14],Напомни в конце месяца в двенадцать дня забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T01],Напомни первого числа следующего месяца в 9 вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T02],Напомни первого числа следующего месяца в девять вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T03],Напомни первого числа следующего месяца в 21 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T04],Напомни первого числа следующего месяца в 21 час забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T05],Напомни первого числа следующего месяца в 21:00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T06],Напомни первого числа следующего месяца в 21.00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T07],Напомни первого числа следующего месяца в половине десятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T08],Напомни первого числа следующего месяца в полдесятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T09],Напомни первого числа следующего месяца без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T10],Напомни первого числа следующего месяца без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T11],Напомни первого числа следующего месяца в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T12],Напомни первого числа следующего месяца в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T13],Напомни первого числа следующего месяца в час ночи забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D11-T14],Напомни первого числа следующего месяца в двенадцать дня забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D12-T09],Напомни 25 декабря без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D12-T10],Напомни 25 декабря без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D12-T11],Напомни 25 декабря в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D12-T12],Напомни 25 декабря в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D13-T09],Напомни 02.01.2027 без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D13-T10],Напомни 02.01.2027 без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D13-T11],Напомни 02.01.2027 в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D13-T12],Напомни 02.01.2027 в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T01],Напомни через неделю в понедельник в 9 вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T02],Напомни через неделю в понедельник в девять вечера забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T03],Напомни через неделю в понедельник в 21 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T04],Напомни через неделю в понедельник в 21 час забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T05],Напомни через неделю в понедельник в 21:00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T06],Напомни через неделю в понедельник в 21.00 забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T07],Напомни через неделю в понедельник в половине десятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T08],Напомни через неделю в понедельник в полдесятого забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T09],Напомни через неделю в понедельник без пятнадцати десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T10],Напомни через неделю в понедельник без четверти десять забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T11],Напомни через неделю в понедельник в полдень забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T12],Напомни через неделю в понедельник в полночь забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T13],Напомни через неделю в понедельник в час ночи забрать заказ,FAIL,PASS,PASS
+test_calendar_and_clock[D14-T14],Напомни через неделю в понедельник в двенадцать дня забрать заказ,FAIL,PASS,PASS
+test_offline_voice[F01],F01,FAIL,PASS,PASS
+test_offline_voice[F02],F02,FAIL,PASS,PASS
+test_offline_voice[F03],F03,FAIL,PASS,PASS
+test_offline_voice[F04],F04,FAIL,PASS,PASS
+test_offline_voice[F05],F05,FAIL,PASS,PASS
+test_offline_voice[F06],F06,FAIL,PASS,PASS
+test_offline_voice[F07],F07,FAIL,PASS,PASS
+test_offline_voice[F08],F08,FAIL,PASS,PASS
+test_offline_voice[F09],F09,FAIL,PASS,PASS
+test_offline_voice[F10],F10,FAIL,PASS,PASS
+test_offline_voice[F11],F11,FAIL,PASS,PASS
+test_offline_voice[F12],F12,FAIL,PASS,PASS
+test_offline_voice[F13],F13,FAIL,PASS,PASS
+test_offline_voice[F14],F14,FAIL,PASS,PASS
+test_offline_voice[F15],F15,FAIL,PASS,PASS
+test_offline_voice[F16],F16,FAIL,PASS,PASS
+test_offline_voice[F17],F17,FAIL,PASS,PASS
+test_offline_voice[F18],F18,FAIL,PASS,PASS
+test_offline_voice[F19],F19,FAIL,PASS,PASS
+test_offline_voice[F20],F20,FAIL,PASS,PASS
+test_offline_voice[F21],F21,FAIL,PASS,PASS
+test_offline_voice[F22],F22,FAIL,PASS,PASS
+test_model_failures[no_call],no_call,FAIL,PASS,PASS
+test_model_failures[json],json,FAIL,PASS,PASS
+test_model_failures[conflict],conflict,FAIL,PASS,PASS
+test_model_failures[date],date,FAIL,PASS,PASS
+test_model_failures[timeout],timeout,FAIL,PASS,PASS
+test_model_failures[wrong_function],wrong_function,FAIL,PASS,PASS
+test_model_failures[other],other,FAIL,PASS,PASS
+test_choices[первый вариант-10:00],первый вариант-10:00,FAIL,PASS,PASS
+test_choices[второй вариант-11:00],второй вариант-11:00,FAIL,PASS,PASS
+test_choices[давай второй-11:00],давай второй-11:00,FAIL,PASS,PASS
+test_choices[Давай в 11-11:00],Давай в 11-11:00,FAIL,PASS,PASS
+test_choices[лучше в 12-12:00],лучше в 12-12:00,FAIL,PASS,PASS
+test_no_guess[завтра через два часа],завтра через два часа,FAIL,PASS,PASS
+test_no_guess[завтра или послезавтра в 10],завтра или послезавтра в 10,FAIL,PASS,PASS
+test_no_guess[часов в пять],часов в пять,FAIL,PASS,PASS
+"test_multiple[завтра в 10 встреча, а в 12 обед]","завтра в 10 встреча, а в 12 обед",FAIL,PASS,PASS
+test_multiple[напомни через час позвонить маме и через два часа забрать заказ],напомни через час позвонить маме и через два часа забрать заказ,FAIL,PASS,PASS
+test_multiple[поставь два напоминания на 9 и 18 часов],поставь два напоминания на 9 и 18 часов,FAIL,PASS,PASS
+test_meeting[встреча завтра с 14 до 16-встреча-2026-12-18 14:00-2026-12-18 16:00-0],встреча завтра с 14 до 16-встреча-2026-12-18 14:00-2026-12-18 16:00-0,FAIL,PASS,PASS
+test_meeting[созвон через два дня в 10 на полтора часа-созвон-2026-12-19 10:00-2026-12-19 11:30-0],созвон через два дня в 10 на полтора часа-созвон-2026-12-19 10:00-2026-12-19 11:30-0,FAIL,PASS,PASS
+test_meeting[напомни завтра за 30 минут до встречи в 15:00-встреча-2026-12-18 15:00-None-30],напомни завтра за 30 минут до встречи в 15:00-встреча-2026-12-18 15:00-None-30,FAIL,PASS,PASS
+test_meeting[конференция 25 декабря с 9 утра до 6 вечера-конференция-2026-12-25 09:00-2026-12-25 18:00-0],конференция 25 декабря с 9 утра до 6 вечера-конференция-2026-12-25 09:00-2026-12-25 18:00-0,FAIL,PASS,PASS

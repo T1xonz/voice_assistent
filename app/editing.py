@@ -3,10 +3,8 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from .deletion import NUMBER_WORDS
-from .reminders import (
-    DAY_ORDINALS, DAY_PART, NUMBERS, WEEKDAY, MessageRef, explicit_clock,
-    explicit_day, explicit_interval, local_instant,
-)
+from .reminders import MessageRef
+from .temporal import DAY_ORDINALS, NUMBERS, local_instant, parse_time
 from .storage import Storage
 
 EDIT = re.compile(
@@ -62,26 +60,20 @@ def take_field(text: str) -> tuple[str, str]:
 
 def new_deadline(value: str, field: str, current: datetime, sent_at: datetime, zone: ZoneInfo) -> datetime:
     source = value.casefold().replace("ё", "е")
-    seconds = explicit_interval(source)
-    if seconds is not None:
-        return sent_at.astimezone(UTC) + timedelta(seconds=seconds)
-
     local = current.astimezone(zone)
     if field == "time":
         source = re.sub(r"^(?:на |в )?(\d{1,2})\.(\d{2})$", r"\1:\2", source)
     source = DATE_WORD.sub(lambda match: DATE_ORDINALS[match[0]], source)
-    day = explicit_day(source, sent_at.astimezone(zone).date())
-    part = DAY_PART.search(source)
-    clock = explicit_clock(source, part[0] if part else None)
-    if clock is None and day is None and field != "date":
-        # "на шесть вечера" and a bare "шесть вечера" are common replies.
-        clock = explicit_clock("в " + source.removeprefix("на "), None)
-    if field == "date" and day is None:
+    spec = parse_time(source, sent_at, zone)
+    if spec.multiple or spec.question or spec.clocks or spec.dates or spec.parts or spec.invalid_clock:
         raise ValueError
-    clock_requested = re.search(r"\bв\s|\d:", WEEKDAY.sub("", source))
-    if clock is None and (day is None or field == "time" or part or clock_requested):
+    if spec.instant:
+        return spec.instant
+    if field == "date" and spec.day is None:
         raise ValueError
-    return local_instant(day or local.date(), clock or local.time(), zone)
+    if spec.clock is None and (not spec.day or field == "time" or spec.part or spec.topic):
+        raise ValueError
+    return local_instant(spec.day or local.date(), spec.clock or local.time(), zone)
 
 
 async def handle_edit(
@@ -145,13 +137,15 @@ async def handle_edit(
         reschedule = field != "topic"
         if reschedule:
             try:
-                current = card.due_utc
+                current = card.start_utc
                 if current is None:
                     # A date-only task has no implicit hour to carry over.
-                    if not explicit_clock(value.casefold(), None) and explicit_interval(value.casefold()) is None:
+                    spec = parse_time(value, ref.sent_at, zone)
+                    if not spec.clock and not spec.instant:
                         return "Укажи дату и точное время для напоминания о задаче."
                     current = datetime.combine(card.task_date or now.astimezone(zone).date(), datetime.min.time(), zone)
-                due = new_deadline(value, field, current, ref.sent_at, zone)
+                start = new_deadline(value, field, current, ref.sent_at, zone)
+                due = start - timedelta(seconds=card.lead_seconds)
             except (ValueError, OverflowError):
                 return "Не удалось определить срок. Повтори команду с точной датой или временем."
             if due <= now:

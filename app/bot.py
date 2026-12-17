@@ -10,12 +10,12 @@ from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from aiogram.exceptions import TelegramAPIError
-from gigachat.exceptions import ResponseError
+from pydantic import ValidationError
 from redis.exceptions import RedisError
 
 from .deletion import handle_deletion
 from .editing import handle_edit
-from .reminders import MessageRef, Reminder, decide
+from .reminders import MessageRef, Reminder, Turn, decide, draft_control
 from .search import matching_cards, search_request
 from .speech import Speech
 from .storage import Storage
@@ -126,6 +126,7 @@ class Dialog:
         await asyncio.gather(*(done.wait() for done in self.active.values()))
 
     async def _reply(self, message: Message, bot: Bot, ref: MessageRef) -> str | list[str]:
+        log.info("stage=received kind=%s", "voice" if message.voice else "text")
         text = message.text
         if message.voice:
             try:
@@ -156,6 +157,14 @@ class Dialog:
             numbers = await self.store.search_numbers(ref, cards)
             return reminder_list(matches, self.zone, numbers)
 
+        pending = await self.store.draft(ref)
+        control = draft_control(request, pending) if pending else None
+        if control and not await self.store.pending_edit(ref) and not await self.store.pending_deletion(ref):
+            turn = control if isinstance(control, Turn) else decide(
+                None, text, ref, pending, self.clock(), self.zone, control
+            )
+            return await self._commit(ref, turn)
+
         deletion = await handle_deletion(request, ref, self.store, self.zone)
         if deletion is not None:
             await self.store.cancel_edit(ref)
@@ -165,18 +174,28 @@ class Dialog:
         if edit is not None:
             return edit
 
-        pending = await self.store.draft(ref)
+        parsed = None
         try:
             fields = pending.model_dump(mode="json") if pending else None
+            log.info("stage=gigachat pending=%s", bool(fields))
             parsed = await self.understanding.parse(text, ref.sent_at, self.zone, fields)
-        except ResponseError as exc:
-            log.warning("Ошибка API GigaChat: HTTP %s, %s", exc.status_code, type(exc).__name__)
-            return "Сервис разбора запросов сейчас недоступен. Повтори просьбу чуть позже."
+            log.info("stage=intent outcome=%s type=%s", parsed.outcome, parsed.event_type)
+        except ValidationError as exc:
+            errors = exc.errors(include_input=False, include_context=False)
+            log.warning("stage=validation errors=%s", ",".join(err["type"] for err in errors))
+            if any(err["loc"] in (("chat_id",), ("user_id",)) for err in errors):
+                # Не принимаем попытку переадресовать чужому получателю.
+                return "Не удалось разобрать просьбу с указанием получателя. Повтори просьбу для этого чата."
         except Exception as exc:
-            log.warning("Ошибка разбора GigaChat: %s", type(exc).__name__)
-            return "Не удалось разобрать просьбу. Попробуй ещё раз или переформулируй её."
+            log.warning("stage=gigachat error=%s", type(exc).__name__)
         turn = decide(parsed, text, ref, pending, self.clock(), self.zone)
+        return await self._commit(ref, turn)
+
+    async def _commit(self, ref: MessageRef, turn: Turn) -> str:
+        action = "create" if turn.reminder else "clarify" if turn.draft else "reply"
+        log.info("stage=decision action=%s", action)
         receipt = await self.store.commit(ref, turn)
+        log.info("stage=committed saved=%s", bool(receipt.reminder_id))
         return receipt.text
 
 
