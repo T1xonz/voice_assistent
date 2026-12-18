@@ -20,8 +20,8 @@ async def run(config: Settings) -> None:
 
     from .bot import Dialog, make_router, send_reminder
     from .delivery import Delivery, run_loop
-    from .storage import Storage
     from .miniapp import mini_app
+    from .storage import Storage
     from .understanding import Understanding
 
     def clock() -> datetime:

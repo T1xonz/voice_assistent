@@ -7,6 +7,7 @@ import pytest
 from aiohttp.test_utils import TestClient, TestServer
 
 from app.miniapp import make_app
+
 from .chat import MOSCOW
 
 TOKEN = "123456:local-test"
@@ -89,6 +90,7 @@ async def test_task_status_period_and_optional_schedule(api, chat, clock, store)
 
 async def test_menu_button_and_disabled_mode(store, clock, monkeypatch, tmp_path):
     from unittest.mock import AsyncMock
+
     from app.config import Settings
     from app.miniapp import mini_app
 

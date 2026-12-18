@@ -27,6 +27,14 @@ speech = [
     "gigaam @ git+https://github.com/salute-developers/GigaAM.git@7447938d791c4f3e643386ee22c33777004293a5",
 ]
 test = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2", "fakeredis>=2.31,<3"]
+lint = ["ruff==0.17.8"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "ASYNC"]
 
 [tool.setuptools]
 packages = ["app"]

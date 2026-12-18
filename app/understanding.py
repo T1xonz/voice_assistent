@@ -8,7 +8,6 @@ from gigachat import GigaChat
 from gigachat.models import Chat
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-
 EventType = Literal["task", "meeting", "reminder"]
 
 

@@ -1,11 +1,11 @@
 import re
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from .deletion import NUMBER_WORDS
 from .reminders import MessageRef
-from .temporal import DAY_ORDINALS, NUMBERS, local_instant, parse_time
 from .storage import Storage
+from .temporal import DAY_ORDINALS, NUMBERS, local_instant, parse_time
 
 EDIT = re.compile(
     r"^(?:пожалуйста[ ,]+)?(?P<verb>/edit(?:@\w+)?|измени(?:ть|те)?|поменяй(?:те)?|"

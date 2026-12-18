@@ -11,7 +11,8 @@ from app.config import Settings
 from app.reminders import MessageRef
 from app.storage import Storage
 from app.understanding import Understanding
-from .chat import Chat, MOSCOW
+
+from .chat import MOSCOW, Chat
 
 NOW = datetime(2026, 12, 17, 16, 27, tzinfo=MOSCOW)
 CASES = [

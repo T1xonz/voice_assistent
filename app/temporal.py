@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-
 RELATIVE_DAYS = {"сегодня": 0, "завтра": 1, "послезавтра": 2}
 DAY_PART = re.compile(r"\b(?:утром|днем|вечером|ночью)\b")
 PARTS = r"утра|утром|дня|днем|вечера|вечером|ночи|ночью"
@@ -240,7 +239,7 @@ class Source:
         return match
 
     def topic(self) -> str:
-        rest = "".join(c if w != " " else " " for c, w in zip(self.text, self.words))
+        rest = "".join(c if w != " " else " " for c, w in zip(self.text, self.words, strict=False))
         rest = re.sub(r"\b(создай|поставь|добавь) (?:мне )?задачу\b", "", rest, flags=re.I)
         rest = COMMAND.sub(" ", rest)
         rest = re.sub(r"\bпожалуйста\b", "", rest, flags=re.I)

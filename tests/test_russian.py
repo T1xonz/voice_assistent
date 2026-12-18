@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.miniapp import record
+
 from .chat import MOSCOW
 
 NOW = datetime(2026, 12, 17, 16, 27, tzinfo=MOSCOW)
